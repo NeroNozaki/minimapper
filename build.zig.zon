@@ -1,0 +1,7 @@
+.{
+    .name = .minimapper,
+    .version = "0.0.1",
+    .minimum_zig_version = "0.17.1",
+    .paths = .{""},
+    .fingerprint = 0x656b6eb13af0a02e,
+}
