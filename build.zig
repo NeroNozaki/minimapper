@@ -4,19 +4,18 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-    const lua = b.addTranslateC(.{
-        .root_source_file = b.path("include/lua.h"),
+    const zlua = b.dependency("zlua", .{
+        .lang = .lua55,
         .target = target,
         .optimize = optimize,
     });
-    lua.linkSystemLibrary("liblua", .{});
 
     const exe_module = b.addModule("exe", .{
         .root_source_file = b.path("src/main.zig"),
         .target = target,
         .optimize = optimize,
     });
-    exe_module.addImport("lua", lua.addModule("lua"));
+    exe_module.addImport("zlua", zlua.module("zlua"));
 
     const exe = b.addExecutable(.{
         .name = "minimapper",
@@ -33,7 +32,7 @@ pub fn build(b: *std.Build) void {
     run_cmd.step.dependOn(b.getInstallStep());
     run_cmd.addPassthruArgs();
 
-    const tests = b.addTest(.{.root_module = exe_module });
+    const tests = b.addTest(.{.root_module = exe.root_module });
     const run_tests = b.addRunArtifact(tests);
     b.step("test", "Run unit tests").dependOn(&run_tests.step);
 
