@@ -1,8 +1,14 @@
 const std = @import("std");
+const lz = @import("libdevdev_zig");
 const backend = @import("backend");
-const InputDevice = backend.InputDevice;
+const engine = @import("engine");
+
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
+
+const InputDevice = backend.InputDevice;
+const Event = lz.Event;
+
 
 pub fn run(
     args: []const []const u8,

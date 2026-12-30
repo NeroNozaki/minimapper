@@ -25,6 +25,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
+    const zlua_module = zlua.module("zlua");
 
     const backend_module = b.addModule("backend", .{
         .root_source_file = b.path("src/backend/backend.zig"),
@@ -34,15 +35,26 @@ pub fn build(b: *std.Build) void {
 
     backend_module.addImport("libevdev_zig", libevdev_zig_module);
 
+    const engine_module = b.addModule("engine", .{
+        .root_source_file = b.path("src/engine/engine.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
+    engine_module.addImport("libevdev_zig", libevdev_zig_module);
+    engine_module.addImport("backend", backend_module);
+    engine_module.addImport("zlua", zlua_module);
+
     const exe_module = b.addModule("exe", .{
         .root_source_file = b.path("src/main.zig"),
         .target = target,
         .optimize = optimize,
     });
 
-    exe_module.addImport("zlua", zlua.module("zlua"));
+    exe_module.addImport("zlua", zlua_module);
     exe_module.addImport("libdevdev_zig", libevdev_zig_module);
     exe_module.addImport("backend", backend_module);
+    exe_module.addImport("engine", engine_module);
 
     const exe = b.addExecutable(.{
         .name = "minimapper",
