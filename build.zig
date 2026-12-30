@@ -4,18 +4,45 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+
+    const libevdev = b.addTranslateC(.{
+        .root_source_file = b.path("include/libevdev.h"),
+        .target = target,
+        .optimize = optimize,
+    });
+    libevdev.linkSystemLibrary("libevdev", .{});
+    const libevdev_module = libevdev.addModule("libevdev");
+    _ = libevdev_module;
+
+    const libevdev_zig_dep = b.dependency("libevdev_zig", .{
+        .target = target,
+        .optimize = optimize,
+    });
+    const libevdev_zig_module = libevdev_zig_dep.module("libevdev_zig");
+
     const zlua = b.dependency("zlua", .{
         .lang = .lua55,
         .target = target,
         .optimize = optimize,
     });
 
+    const backend_module = b.addModule("backend", .{
+        .root_source_file = b.path("src/backend/backend.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
+    backend_module.addImport("libevdev_zig", libevdev_zig_module);
+
     const exe_module = b.addModule("exe", .{
         .root_source_file = b.path("src/main.zig"),
         .target = target,
         .optimize = optimize,
     });
+
     exe_module.addImport("zlua", zlua.module("zlua"));
+    exe_module.addImport("libdevdev_zig", libevdev_zig_module);
+    exe_module.addImport("backend", backend_module);
 
     const exe = b.addExecutable(.{
         .name = "minimapper",
