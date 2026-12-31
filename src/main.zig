@@ -1,6 +1,5 @@
 const std = @import("std");
 const zlua = @import("zlua");
-const lua_run = @import("lua.zig").run;
 var debug_allocator = std.heap.DebugAllocator(.{}){};
 const dba = debug_allocator.allocator();
 
@@ -32,11 +31,6 @@ pub fn main(init: std.process.Init) !void {
     defer {
         for (devices) |*dev| dev.deinit(dba, io);
         dba.free(devices);
-    }
-
-    if (std.mem.eql(u8, args[0], "lua")) {
-        try lua_run(lua);
-        return;
     }
 
     try monitor.run(args, stdout, dba, io, lua, devices);

@@ -1,5 +1,5 @@
 const std = @import("std");
-const lz = @import("libdevdev_zig");
+const lz = @import("libevdev_zig");
 const backend = @import("backend");
 const engine = @import("engine");
 const zlua = @import("zlua");
@@ -20,7 +20,7 @@ pub fn run(
     devices: []InputDevice,
 ) !void {
 
-    var config_path: [:0]const u8 = undefined;
+    var config_path: ?[:0]const u8 = null;
     if (args.len > 0) {
         const null_terminated = try std.mem.concatWithSentinel(
             allocator,
@@ -51,6 +51,11 @@ pub fn run(
     };
 
     defer listener.deinit(allocator, io);
+    var config: ?engine.Config = null;
+    errdefer config.?.deinit();
+
+    if (config_path != null)
+        config = try engine.load(allocator, lua, config_path.?);
 
     while (true) {
         const received = listener.next(io) catch |err| {
@@ -61,20 +66,28 @@ pub fn run(
             return err;
         };
 
-        var config = try engine.load(allocator, lua, config_path);
 
         const dev = &devices[received.device_index];
 
         switch(received.event.payload) {
             .key => |key| {
-                const old, const new = engine.replace(received.event, &config);
-                if (key.state == .press) {
-                    try stdout.print(
-                        "{s}: old = {}, new = {}\n",
-                        .{ dev.displayName(), old.payload.key.code, new.payload.key.code}
-                    );
+                if (config != null) {
+                    const old, const new = engine.replace(received.event, &config.?);
+                    if (key.state == .press) {
+                        try stdout.print(
+                            "{s}: old = {}, new = {}\n",
+                            .{ dev.displayName(), old.payload.key.code, new.payload.key.code}
+                        );
+                    }
+                } else {
+                    if (key.state == .press) {
+                        try stdout.print(
+                            "{s}: key = {}\n",
+                            .{ dev.displayName(), key.code }
+                        );
+                    }
                 }
-        },
+            },
             else => {},
         }
     }

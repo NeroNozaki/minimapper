@@ -4,16 +4,6 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-
-    const libevdev = b.addTranslateC(.{
-        .root_source_file = b.path("include/libevdev.h"),
-        .target = target,
-        .optimize = optimize,
-    });
-    libevdev.linkSystemLibrary("libevdev", .{});
-    const libevdev_module = libevdev.addModule("libevdev");
-    _ = libevdev_module;
-
     const libevdev_zig_dep = b.dependency("libevdev_zig", .{
         .target = target,
         .optimize = optimize,
@@ -52,7 +42,7 @@ pub fn build(b: *std.Build) void {
     });
 
     exe_module.addImport("zlua", zlua_module);
-    exe_module.addImport("libdevdev_zig", libevdev_zig_module);
+    exe_module.addImport("libevdev_zig", libevdev_zig_module);
     exe_module.addImport("backend", backend_module);
     exe_module.addImport("engine", engine_module);
 

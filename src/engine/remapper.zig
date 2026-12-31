@@ -9,7 +9,7 @@ const Io = std.Io;
 const InputDevice = backend.InputDevice;
 const Event = lz.Event;
 
-const Config = struct {
+pub const Config = struct {
     const Self = @This();
     mappings: std.AutoHashMap(lz.Key, lz.Key),
 
@@ -26,8 +26,9 @@ const Config = struct {
 };
 
 pub fn replace(event: Event, config: *Config) struct{Event, Event} {
-    const new_key: lz.Key = config.mappings.get(event.payload.key.code) orelse event.payload.key.code;
-    const replaced = Event.key(new_key, event.payload.key.state);
+    const key = event.payload.key;
+    const new_key: lz.Key = config.mappings.get(key.code) orelse key.code;
+    const replaced = Event.key(new_key, key.state);
 
     return .{event,replaced};
 }
