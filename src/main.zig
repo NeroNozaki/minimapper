@@ -39,5 +39,5 @@ pub fn main(init: std.process.Init) !void {
         return;
     }
 
-    try monitor.run(args, stdout, dba, io, devices);
+    try monitor.run(args, stdout, dba, io, lua, devices);
 }

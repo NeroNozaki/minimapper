@@ -16,6 +16,7 @@
             zig
             lua5_5
             git
+            libevdev
           ];
         };
       };

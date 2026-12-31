@@ -2,6 +2,7 @@ const std = @import("std");
 const lz = @import("libdevdev_zig");
 const backend = @import("backend");
 const engine = @import("engine");
+const zlua = @import("zlua");
 
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
@@ -15,10 +16,20 @@ pub fn run(
     stdout: *std.Io.Writer,
     allocator: Allocator,
     io: Io,
+    lua: *zlua.Lua,
     devices: []InputDevice,
 ) !void {
-    _ = args;
 
+    var config_path: [:0]const u8 = undefined;
+    if (args.len > 0) {
+        const null_terminated = try std.mem.concatWithSentinel(
+            allocator,
+            u8,
+            &.{ args[0] },
+            0,
+        );
+        config_path = null_terminated;
+    }
 
     const original = try std.posix.tcgetattr(std.Io.File.stdin().handle);
     var quiet = original;
@@ -50,14 +61,17 @@ pub fn run(
             return err;
         };
 
+        var config = try engine.load(allocator, lua, config_path);
+
         const dev = &devices[received.device_index];
 
         switch(received.event.payload) {
             .key => |key| {
+                const old, const new = engine.replace(received.event, &config);
                 if (key.state == .press) {
                     try stdout.print(
-                        "{s}: key = {}\n",
-                        .{ dev.displayName(), key.code}
+                        "{s}: old = {}, new = {}\n",
+                        .{ dev.displayName(), old.payload.key.code, new.payload.key.code}
                     );
                 }
         },
