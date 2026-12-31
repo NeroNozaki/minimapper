@@ -38,5 +38,6 @@ pub fn main(init: std.process.Init) !void {
         try lua_run(lua);
         return;
     }
+
     try monitor.run(args, stdout, dba, io, devices);
 }

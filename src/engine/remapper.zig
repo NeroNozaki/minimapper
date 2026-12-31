@@ -25,18 +25,18 @@ const Config = struct {
     }
 };
 
-pub fn replace(event: Event) struct{Event, Event} {
+pub fn replace(event: Event, config: *Config) struct{Event, Event} {
     _ = event;
+    _ = config;
     @panic("unimplemented");
 }
 
-fn load(allocator: Allocator,
-        lua: *zlua.lua,
-        path: [:0]const u8) !Config {
+pub fn load(allocator: Allocator,
+            lua: *zlua.Lua,
+            path: [:0]const u8) !Config {
 
     _ = allocator;
     _ = lua;
     _ = path;
-
     @panic("unimplemented");
 }
